@@ -7,7 +7,7 @@ from creature import Creature
 from creatures import Hunter, Grazer, PackHunter, Scavenger
 from creatures.alpha import Alpha
 from food import Food
-from world import World
+from world import PopulationStats, World
 
 
 def record():
@@ -19,6 +19,7 @@ def record():
     names = [c.__name__ for c in roster]
     entries = [{"name": name, "author": "内置示例"} for name in names]
     world.spawn_creatures(roster)
+    stats = PopulationStats(world)
     frames = []
     while True:
         if world.tick % 20 == 0 or world.game_over:
@@ -31,15 +32,13 @@ def record():
         if world.game_over:
             break
         world.update()
-    counts = world.alive_count_by_type()
+        stats.observe(world)
     return {
         "title": "示例对局", "phase": "finished", "entries": entries, "seed": seed,
         "frames": frames, "tick": world.tick, "round": 1,
         "result": {
             "winner": world.winner.creature_type if world.winner else None,
-            "tick": world.tick, "scores": [
-                {"name": name, "alive": counts.get(name, 0)} for name in names
-            ],
+            "tick": world.tick, "scores": [stats.score(name) for name in names],
         },
     }
 

@@ -1,4 +1,4 @@
-import { avatar, icon, pond } from "./pond.js";
+import { avatar, matches, pond } from "./pond.js";
 import { race, exitRace } from "./race.js";
 
 const $ = id => document.getElementById(id);
@@ -137,6 +137,17 @@ function member(e, i, host) {
   return row;
 }
 
+function filterRoster() {
+  const field = $("find-entry");
+  let count = 0;
+  for (const [i, row] of Array.from($("roster").children).entries()) {
+    row.hidden = !matches(state.entries[i], field.value);
+    if (!row.hidden) count++;
+  }
+  $("no-entry").hidden = count > 0 || !field.value;
+}
+$("find-entry").oninput = filterRoster;
+
 function roster(data) {
   const host = !!get("host");
   const signature = [host, data.round, get("id"), ...data.entries.map(e => e.id + "-" + e.version)].join();
@@ -148,6 +159,10 @@ function roster(data) {
   $("expiry").textContent = "房间有效至 " + new Date(data.expiresAt).toLocaleString("zh-CN",
     { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" });
   $("roster").replaceChildren(...data.entries.map((e,i) => member(e,i,host)));
+  const field = $("find-entry");
+  field.hidden = data.entries.length <= 6;
+  if (field.hidden) field.value = "";
+  filterRoster();
   $("empty").hidden = !!data.entries.length;
   $("empty-msg").textContent = host ? "分享房间码给同学，或加入两个示例对手试跑。" : "提交自己的生物，或留在房间里观战。";
   $("host-tools").hidden = !host;

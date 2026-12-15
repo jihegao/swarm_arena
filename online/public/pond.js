@@ -91,6 +91,10 @@ const skins = [
 const colors = ["#69edac", "#ffb250", "#ff7877", "#70cafa", "#b39bff", "#f0e760",
   "#f186c4", "#45d5ce", "#f09050", "#a5df66", "#929afa", "#edbb9c"];
 export const color = i => colors[i % colors.length];
+export function matches(entry, query) {
+  const folded = value => value.normalize("NFKC").toLowerCase();
+  return [entry.name, entry.author].some(text => folded(text).includes(folded(query.trim())));
+}
 export const icon = name => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
 
 function tint(hex, add) {

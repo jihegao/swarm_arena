@@ -12,6 +12,24 @@ import unittest
 from unittest.mock import patch
 
 import arena
+from world import PopulationStats, World
+
+
+class PopulationStatsTests(unittest.TestCase):
+    def test_extinction_is_exact_even_between_keyframes(self):
+        world = World()
+        with patch.object(world, "alive_count_by_type", side_effect=[
+                {"a": 2, "b": 2}, {"a": 3, "b": 4}, {"b": 1}, {"b": 2}]):
+            stats = PopulationStats(world)
+            for tick in (1, 2, 3):
+                world.tick = tick
+                stats.observe(world)
+        self.assertEqual(stats.score("a"), {
+            "name": "a", "start": 2, "peak": 3, "alive": 0, "extinctAt": 2,
+        })
+        self.assertEqual(stats.score("b"), {
+            "name": "b", "start": 2, "peak": 4, "alive": 2, "extinctAt": None,
+        })
 
 
 class StudentCLITests(unittest.TestCase):

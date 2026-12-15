@@ -53,7 +53,8 @@ def run(players):
         return request(url + "/" + op, data, host)
 
     def submit(i, revision=1):
-        text = source.replace("Sprout", f"Swimmer{i}") + f"\n# Revision {revision}\n"
+        name = f"Swimmer{i}" if i else "海洋扁豆"
+        text = source.replace("Sprout", name) + f"\n# Revision {revision}\n"
         data = request(url + "/entries?receipt=1", {"author": f"同学{i}", "source": text}, keys[i])
         entry = data["entry"]
         assert "entries" not in data and entry["id"] == data["entryId"]
@@ -78,7 +79,7 @@ def run(players):
         assert submit(0)["version"] == 1
         assert submit(0, 2)["version"] == 2
         expect_error(409, url + "/entries", {"source": source, "author": "同学0"}, key)
-        expect_error(409, url + "/entries", {"source": source.replace("Sprout", "Swimmer0")}, key)
+        expect_error(409, url + "/entries", {"source": source.replace("Sprout", "海洋扁豆")}, key)
         log(players, "submissions accepted and receipts verified")
         assert action("start", seed=42)["phase"] == "running"
         expect_error(409, url + "/entries", {"source": source}, key)
@@ -92,6 +93,10 @@ def run(players):
         assert state["phase"] == "finished", state.get("error")
         result = state["result"]
         assert all(not row["issue"] and not row["errors"] for row in result["scores"])
+        for row in result["scores"]:
+            assert row["start"] == 200 // players
+            assert row["peak"] >= max(row["start"], row["alive"])
+            assert (row["extinctAt"] is None) == (row["alive"] > 0)
         assert len(result["scores"]) == players
         log("tick", result["tick"], "winner", result["winner"])
         last = -1

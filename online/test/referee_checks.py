@@ -21,6 +21,7 @@ class {name}(Creature):
 class RefereeTests(unittest.TestCase):
     def test_probe_and_import(self):
         self.assertEqual(probe(creature()), {"name": "Minnow"})
+        self.assertEqual(probe(creature("海洋扁豆")), {"name": "海洋扁豆"})
         with self.assertRaisesRegex(Invalid, "唯一|一个"):
             probe(creature() + creature("Other"))
         with self.assertRaisesRegex(Invalid, "Action"):

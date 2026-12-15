@@ -1,4 +1,4 @@
-import { avatar, color, icon, sprite } from "./pond.js";
+import { avatar, color, icon, matches, sprite } from "./pond.js";
 
 const $ = id => document.getElementById(id);
 const player = $("play");
@@ -106,8 +106,12 @@ function finish() {
   $("verdict").hidden = false;
   scores.forEach((score, i) => {
     const small = rows[i].querySelector("small");
-    if (score.issue) small.textContent = score.issue + " · 退出";
-    else if (score.errors) small.textContent = score.errors + " 次异常";
+    const details = [room.entries[i].author];
+    if (score.issue) details.push(score.issue + "退出");
+    else if (score.extinctAt) details.push("第 " + score.extinctAt + " tick 灭绝");
+    else if (score.peak) details.push("峰值 " + score.peak);
+    if (score.errors) details.push(score.errors + " 次异常");
+    small.textContent = details.join(" · ");
   });
 }
 
@@ -159,6 +163,14 @@ function seek(to) {
   playButton();
 }
 
+function filterRanking() {
+  const query = $("find-rank").value;
+  rows.forEach((row, i) => { row.hidden = !matches(room.entries[i], query); });
+  $("rank-tip").textContent = rows.every(row => row.hidden) ? "没有匹配的物种或昵称" :
+    focus < 0 ? "选择物种，在场内高亮" : "再次点击取消高亮";
+}
+$("find-rank").oninput = filterRanking;
+
 function reset(data) {
   frames = [];
   position = frame = rate = 0;
@@ -174,6 +186,8 @@ function reset(data) {
   $("alive").textContent = "";
   $("ranking").replaceChildren();
   $("rank-tip").textContent = "选择物种，在场内高亮";
+  $("find-rank").hidden = data.entries.length <= 6;
+  $("find-rank").value = "";
   ctx.clearRect(0,0,1660,1080);
   playButton();
   rows = data.entries.map((entry, i) => {
@@ -187,7 +201,7 @@ function reset(data) {
     button.append(avatar(i), text, document.createElement("b"));
     button.onclick = () => {
       focus = focus === i ? -1 : i;
-      $("rank-tip").textContent = focus < 0 ? "选择物种，在场内高亮" : "再次点击取消高亮";
+      filterRanking();
       refresh();
     };
     return button;
@@ -211,7 +225,7 @@ export function race(data, host) {
   if (data.playAt && data.serverNow) playAt = performance.now() + data.playAt - data.serverNow;
   $("live").hidden = !data.code || following || data.phase === "failed";
   $("curtain").textContent = data.error || (frames.length ? "" : "正在初始化比赛…");
-  scrub.max = latest();
+  scrub.max = data.result?.tick ?? 5000;
   scrub.disabled = player.disabled = frames.length < 2;
   if (!raf) refresh();
   return frames.at(-1)?.tick ?? -1;

@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 from creature import Action, Creature
 from food import Food
-from world import World
+from world import PopulationStats, World
 
 WIDTH, HEIGHT = 1660, 1080
 MAX_PLAYERS = 48
@@ -235,6 +235,7 @@ def match(entries, seed):
         world = Arena(guests)
         world.spawn_creatures([proxy_class(name, g) for name, g in guests.items()])
         world.creatures = [c for c in world.creatures if not guests[c.creature_type].issue]
+        stats = PopulationStats(world)
         while True:
             if world.tick % 10 == 0 or world.game_over:
                 yield {"tick": world.tick, "creatures": [
@@ -246,10 +247,10 @@ def match(entries, seed):
             if time.monotonic() > deadline:
                 raise RuntimeError("match time limit")
             world.update()
-        counts = world.alive_count_by_type()
+            stats.observe(world)
         yield {"result": {
             "winner": world.winner.creature_type if world.winner else None,
             "tick": world.tick,
-            "scores": [{"name": name, "alive": counts.get(name, 0),
+            "scores": [{**stats.score(name),
                         "errors": g.errors, "issue": g.issue} for name, g in guests.items()],
         }}

@@ -3,7 +3,7 @@ from contextlib import redirect_stdout
 import json
 import random
 import sys
-from world import World
+from world import PopulationStats, World
 from creature_loader import load_creatures
 from creature import Creature
 from food import Food
@@ -44,30 +44,20 @@ def simulate(seed, *, report=False):
     world = World(1660, 1080)
     world.spawn_creatures(creature_classes)
 
-    initial_counts = world.alive_count_by_type()
+    stats = PopulationStats(world)
     if not report:
-        print(f"初始数量: {dict(sorted(initial_counts.items()))}")
-    peak = initial_counts.copy()
-    extinct = {}
+        print(f"初始数量: {dict(sorted(stats.start.items()))}")
 
     while not world.game_over:
         world.update()
         if report:
-            counts = world.alive_count_by_type()
-            for kind in initial_counts:
-                peak[kind] = max(peak[kind], counts.get(kind, 0))
-                if kind not in counts:
-                    extinct.setdefault(kind, world.tick)
+            stats.observe(world)
 
     if report:
         return {
             "seed": seed, "tick": world.tick,
             "winner": world.winner.creature_type if world.winner else None,
-            "scores": [
-                {"name": name, "start": n, "peak": peak[name],
-                 "alive": counts.get(name, 0), "extinctAt": extinct.get(name)}
-                for name, n in sorted(initial_counts.items())
-            ],
+            "scores": [stats.score(name) for name in sorted(stats.start)],
         }
 
     print()

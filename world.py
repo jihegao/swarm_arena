@@ -377,3 +377,28 @@ class World:
         for c in alive[:limit]:
             result.append((c.name, c.creature_type, c.energy, c.size, c.color))
         return result
+
+
+class PopulationStats:
+    """Measure each tick, including extinctions between two replay frames."""
+
+    def __init__(self, world: World):
+        self.start = world.alive_count_by_type()
+        self.peak = self.start.copy()
+        self.alive = self.start
+        self.extinct_at = {}
+
+    def observe(self, world: World):
+        self.alive = world.alive_count_by_type()
+        for kind in self.start:
+            count = self.alive.get(kind, 0)
+            self.peak[kind] = max(self.peak[kind], count)
+            if count == 0:
+                self.extinct_at.setdefault(kind, world.tick)
+
+    def score(self, name: str):
+        return {
+            "name": name, "start": self.start.get(name, 0),
+            "peak": self.peak.get(name, 0), "alive": self.alive.get(name, 0),
+            "extinctAt": self.extinct_at.get(name) if name in self.start else 0,
+        }

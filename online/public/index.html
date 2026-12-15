@@ -92,7 +92,9 @@
       <div class="lobby-body">
         <section class="lineup">
           <div class="section-head"><h2>参赛名单 <span id="joined"></span></h2><span class="status"><i></i>报名中</span></div>
+          <input type="search" id="find-entry" aria-label="搜索参赛名单" placeholder="查找物种或昵称" autocomplete="off" hidden>
           <div id="roster"></div>
+          <p id="no-entry" role="status" hidden>暂时没有匹配的物种或昵称。</p>
           <div id="empty" class="empty">
             <img alt="" src="/logo.svg" width="70" height="64">
             <h3>等待第一只生物</h3><p id="empty-msg"></p>
@@ -150,6 +152,7 @@
         <aside class="ranking">
           <div class="section-head"><h2>存活排行</h2><span id="alive"></span></div>
           <p id="rank-tip">选择物种，在场内高亮</p>
+          <input type="search" id="find-rank" aria-label="搜索排行" placeholder="查找物种或昵称" autocomplete="off" hidden>
           <div id="ranking"></div>
           <div id="race-info"><span id="race-seed"></span><button id="race-recover" data-open="claim" hidden>恢复房主权限</button></div>
         </aside>

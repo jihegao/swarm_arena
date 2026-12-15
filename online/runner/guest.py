@@ -21,6 +21,7 @@ import resource
 import statistics
 import sys
 import typing
+import unicodedata  # CPython loads this lazily for Chinese class and variable names.
 from pathlib import Path
 from types import ModuleType
 
