@@ -102,12 +102,7 @@ class World:
 
         alive = [c for c in self.creatures if c.is_alive]
 
-        perceptions = []
-        actions = []
-        for c in alive:
-            p = self._build_perception(c)
-            perceptions.append(p)
-            actions.append(self._safe_decide(c, p))
+        actions = self._decisions(alive)
 
         for c, action in zip(alive, actions):
             self._resolve_movement(c, action)
@@ -133,6 +128,10 @@ class World:
         self.foods = [f for f in self.foods if not f.depleted]
 
         self._check_win_condition()
+
+    def _decisions(self, alive: list[Creature]) -> list[Action]:
+        """One ordered action per survivor. The online referee batches by species."""
+        return [self._safe_decide(c, self._build_perception(c)) for c in alive]
 
     def _spawn_food(self):
         if self.tick % FOOD_SPAWN_INTERVAL != 0:

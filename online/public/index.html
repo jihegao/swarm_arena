@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7ef">
+  <meta name="description" content="用 Python 设计自己的生物，带到班级房间，和同学一起观看生存竞赛。">
+  <title>生物竞技场 · Swarm Arena</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-arr" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1zM12 6v14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5v-.5A1.5 1.5 0 0 0 13.5 3h-9A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H5"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5 11-12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6-6m-5-2 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M6 8l13 5-5 2-2 5zM4 3l1 2m-4 5 2-1m9-6-2 2"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="m6 8 4 4-4 4m7 0h4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-1v11h5v-7h4v7h5V10"/></symbol>
+  </svg>
+  <header class="site-head shell">
+    <a class="brand" href="/" aria-label="Swarm Arena 首页">
+      <img src="/logo.svg" alt="" width="44" height="40">
+      <img src="/wordmark.svg" alt="Swarm Arena" width="161" height="20">
+    </a>
+    <nav>
+      <a href="https://mc.gaojihe.cn/"><svg><use href="#i-home"/></svg>课程首页</a>
+      <button data-open="guide"><svg><use href="#i-book"/></svg>参赛指南</button>
+      <a class="repo" href="https://github.com/jihegao/swarm_arena/tree/codex/classroom-arena" target="_blank" rel="noopener">
+        GitHub<svg><use href="#i-ext"/></svg>
+      </a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section id="home">
+      <div class="welcome">
+        <div class="entry">
+          <h1>生物竞技场</h1>
+          <p class="lead">用 Python 写一只生物，和同学同场竞技。<br>觅食、躲避、繁殖，看看谁的种群能壮大。</p>
+          <form id="join">
+            <label for="room-code">房间码</label>
+            <input id="room-code" required maxlength="12" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="输入 8 位房间码">
+            <p class="error" role="alert"></p>
+            <button class="primary wide" type="submit">进入房间<svg><use href="#i-arr"/></svg></button>
+          </form>
+          <button class="secondary wide" data-open="create"><svg><use href="#i-add"/></svg>教师开房</button>
+          <a id="recent" hidden></a>
+        </div>
+        <div class="pond">
+          <canvas id="pool" aria-label="互动预览。点击画面投放食物" tabindex="0" role="button"></canvas>
+          <div class="pond-head">
+            <span><i></i>互动预览</span>
+            <button id="pool-play" aria-label="暂停预览"><svg><use href="#i-pause"/></svg></button>
+          </div>
+          <div class="pond-foot">
+            <span><svg><use href="#i-pointer"/></svg>点按水面投喂</span>
+            <button id="sample"><svg><use href="#i-play"/></svg>看一局示例</button>
+          </div>
+        </div>
+      </div>
+      <div class="practice">
+        <div><h2><svg><use href="#i-terminal"/></svg>本地练习</h2><p>克隆仓库，先在自己的电脑上试一局。</p></div>
+        <button class="command" data-copy="clone" title="复制克隆命令"><code id="clone">git clone -b codex/classroom-arena https://github.com/jihegao/swarm_arena.git</code><svg><use href="#i-copy"/></svg></button>
+        <button class="text" data-open="guide">运行步骤<svg><use href="#i-arr"/></svg></button>
+      </div>
+    </section>
+    <section id="lobby" hidden>
+      <div class="room-bar">
+        <div>
+          <a class="back" href="/"><svg><use href="#i-back"/></svg>返回大厅</a>
+          <h1 id="room-title"></h1>
+        </div>
+        <div class="room-id">
+          <div><span>房间码</span><strong id="code"></strong></div>
+          <button id="copy-link" class="secondary"><svg><use href="#i-link"/></svg>复制邀请链接</button>
+        </div>
+      </div>
+      <div class="lobby-body">
+        <section class="lineup">
+          <div class="section-head"><h2>参赛名单 <span id="joined"></span></h2><span class="status"><i></i>报名中</span></div>
+          <div id="roster"></div>
+          <div id="empty" class="empty">
+            <img alt="" src="/logo.svg" width="70" height="64">
+            <h3>等待第一只生物</h3><p id="empty-msg"></p>
+          </div>
+        </section>
+        <aside class="tools">
+          <div id="host-tools" hidden>
+            <h2>房主控制</h2>
+            <p>至少两个物种即可开赛。开赛后，本轮不能再改代码。</p>
+            <label for="seed">随机种子 <small>选填</small></label>
+            <input id="seed" type="number" placeholder="每局随机" min="0" max="4294967295">
+            <button class="primary wide" id="start"><svg><use href="#i-play"/></svg>开始比赛</button>
+            <h3>加一个示例对手</h3>
+            <div class="bots"><button class="secondary" data-bot="Grazer">Grazer</button><button class="secondary" data-bot="Hunter">Hunter</button></div>
+            <button class="text danger" id="close-room">关闭房间</button>
+          </div>
+          <div id="student-tools" hidden>
+            <h2>带上你的生物</h2>
+            <p>复制任务给本地编程 Agent，或在这里上传一个 Python 文件。</p>
+            <div id="receipt" hidden></div>
+            <button id="task" class="primary wide"><svg><use href="#i-code"/></svg>复制 Agent 指令</button>
+            <button class="secondary wide" id="upload-open"><svg><use href="#i-upload"/></svg><span>上传 Python 文件</span></button>
+            <button class="text" data-open="guide">本地练习与提交指南<svg><use href="#i-arr"/></svg></button>
+          </div>
+          <p id="expiry"></p>
+          <button class="quiet" data-open="claim" id="recover">恢复房主权限</button>
+        </aside>
+      </div>
+    </section>
+    <section id="race" hidden>
+      <div class="race-top">
+        <div class="race-title"><a class="back" href="/"><svg><use href="#i-back"/></svg>大厅</a><h1 id="race-name"></h1></div>
+        <div class="race-actions">
+          <span id="race-code"></span>
+          <button id="download" class="secondary"><svg><use href="#i-save"/></svg>保存战报</button>
+          <button class="primary" id="reopen" hidden>下一轮<svg><use href="#i-replay"/></svg></button>
+          <button class="secondary" id="full"><svg><use href="#i-screen"/></svg><span>投屏</span></button>
+        </div>
+      </div>
+      <div class="theatre">
+        <div class="field">
+          <div class="viewport">
+            <canvas id="world" aria-label="比赛画面，右侧或下方为各物种存活数量"></canvas>
+            <div class="screen-message" id="curtain" role="status"></div>
+          </div>
+          <div class="controls">
+            <button id="play" aria-label="暂停播放"><svg><use href="#i-pause"/></svg></button>
+            <input type="range" min="0" max="5000" value="0" id="scrub" aria-label="比赛回放时间轴">
+            <output id="ticks" for="scrub">0 / 5000</output>
+            <button id="view-mode" title="切换像素生物与原比例碰撞圈" aria-pressed="false">原比例</button>
+            <button id="live" title="回到全班的默认播放进度" hidden>同步</button>
+            <button id="speed" aria-label="调整播放速度">1×</button>
+          </div>
+        </div>
+        <aside class="ranking">
+          <div class="section-head"><h2>存活排行</h2><span id="alive"></span></div>
+          <p id="rank-tip">选择物种，在场内高亮</p>
+          <div id="ranking"></div>
+          <div id="race-info"><span id="race-seed"></span><button id="race-recover" data-open="claim" hidden>恢复房主权限</button></div>
+        </aside>
+      </div>
+      <div id="verdict" hidden></div>
+    </section>
+  </main>
+
+  <dialog id="create">
+    <form>
+      <div class="dialog-head"><h2>创建房间</h2><button type="button" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <p>学生用房间码参赛。房间有效期为 24 小时。</p>
+      <label for="room-title-input">房间名称</label>
+      <input id="room-title-input" name="title" maxlength="30" placeholder="例如，八年级生存挑战赛" required>
+      <label for="teacher-key">教师口令</label>
+      <input id="teacher-key" type="password" name="key" autocomplete="current-password" required placeholder="仅教师使用">
+      <p class="error" role="alert"></p>
+      <button type="submit" class="primary wide">创建房间<svg><use href="#i-arr"/></svg></button>
+    </form>
+  </dialog>
+  <dialog id="claim">
+    <form>
+      <div class="dialog-head"><h2>恢复房主权限</h2><button type="button" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <label for="claim-key">教师口令</label>
+      <input id="claim-key" type="password" name="key" autocomplete="current-password" required>
+      <p class="error" role="alert"></p>
+      <button type="submit" class="primary wide">恢复权限</button>
+    </form>
+  </dialog>
+  <dialog id="upload">
+    <form>
+      <div class="dialog-head"><h2>提交生物</h2><button type="button" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <p>选择一个 .py 文件，最多 48 KiB。请删去密钥、地址和私人资料。文件头信息会自动填入下方。</p>
+      <input id="source" type="file" accept=".py" aria-label="Python 文件" required>
+      <div class="pair">
+        <label>课堂昵称<input name="author" maxlength="24" placeholder="同房间可见" required></label>
+        <label>改进路线<select name="route" required>
+          <option value="">请选择</option><option value="rule-based">规则行为</option><option value="genetic algorithm">遗传算法</option><option value="q-learning">Q-learning</option><option value="llm">LLM 离线策略</option>
+        </select></label>
+      </div>
+      <label>行为简介<input name="behavior" maxlength="100" required placeholder="它遇到什么情况会怎么做？"></label>
+      <label>一次本地测试记录<input name="notes" maxlength="120" required placeholder="修改了什么，观察到什么？"></label>
+      <p>昵称和以上说明会展示在名单中。开赛前请用同一浏览器更新，旧版在新版通过后替换。</p>
+      <p class="error" role="alert"></p>
+      <button type="submit" class="primary wide">检查并提交</button>
+    </form>
+  </dialog>
+  <dialog id="guide">
+    <div class="dialog-head"><h2>参赛指南</h2><button data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <p>比赛在第 5000 tick 结算，存活数量最多的种群获胜。如果场上只剩一个种群，比赛提前结束。</p>
+    <div class="seg"><button id="mac" aria-pressed="true">macOS / Linux</button><button id="win" aria-pressed="false">Windows</button></div>
+    <h3>1. 克隆仓库，跑一局</h3>
+    <p>准备好 Git 和 Python 3.12。第一次练习时，在终端运行下面的命令。</p>
+    <button class="command" data-copy="setup"><code id="setup"></code><svg><use href="#i-copy"/></svg></button>
+    <h3>2. 改进自己的生物</h3>
+    <p>在 creatures 目录新建一个 .py 文件，或从 examples/sprout.py 开始。给物种起独特的名字，选择一个改进方向，使用相同种子对比结果。</p>
+    <button class="command" data-copy="practice"><code id="practice"></code><svg><use href="#i-copy"/></svg></button>
+    <h3>3. 进房提交</h3>
+    <p>用房间码加入，复制指令给 Agent，或上传文件。提交时写明昵称、路线、行为和验证记录。每个物种独立执行，不能访问网络、磁盘或调用在线模型。</p>
+    <button class="command" data-copy="submit-cmd"><code id="submit-cmd"></code><svg><use href="#i-copy"/></svg></button>
+    <a class="text" href="https://github.com/jihegao/swarm_arena/blob/codex/classroom-arena/docs/classroom.md" target="_blank" rel="noopener">完整说明和示例<svg><use href="#i-ext"/></svg></a>
+  </dialog>
+  <dialog id="confirm">
+    <form method="dialog">
+      <div class="dialog-head"><h2 id="confirm-title"></h2><button type="button" data-close aria-label="取消"><svg><use href="#i-close"/></svg></button></div>
+      <p id="confirm-body"></p><div class="buttons"><button value="cancel" class="secondary">取消</button><button id="confirm-ok" class="primary" value="yes"></button></div>
+    </form>
+  </dialog>
+  <dialog id="copy-fallback">
+    <div class="dialog-head"><h2>手动复制</h2><button data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <textarea readonly rows="8" aria-label="待复制内容"></textarea>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "swarm-arena-classroom",
+  "main": "online/worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "arena.mc.gaojihe.cn", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./online/public",
+    "run_worker_first": ["/api/*"]
+  },
+  "rules": [{ "type": "Text", "globs": ["**/*.py"], "fallthrough": true }],
+  "containers": [{
+    "class_name": "Room",
+    "scheduling_policy": "durable_object",
+    "images": { "referee": { "dockerfile": "./Dockerfile" } }
+  }],
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "exports": { "Room": { "type": "durable-object", "storage": "sqlite" } }
+}

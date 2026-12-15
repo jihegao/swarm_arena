@@ -1,0 +1,17 @@
+{
+  "name": "swarm-arena-classroom",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "sample": "python3 -m online.sample",
+    "predev": "npm run sample",
+    "dev": "wrangler dev --config wrangler.dev.jsonc --local",
+    "test": "node --test online/test/*.test.js",
+    "predeploy": "npm run sample",
+    "deploy": "wrangler deploy --config wrangler.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.1"
+  }
+}

@@ -21,8 +21,10 @@ LEARNING_HIGHLIGHT_COLOR = (255, 230, 80)
 
 
 class Renderer:
-    def __init__(self, screen: pygame.Surface, sidebar_width: int = SIDEBAR_WIDTH):
+    def __init__(self, screen: pygame.Surface, sidebar_width: int = SIDEBAR_WIDTH,
+                 output: pygame.Surface | None = None):
         self.screen = screen
+        self.output = output
         self.sw = screen.get_width()
         self.sh = screen.get_height()
         self.sidebar_width = sidebar_width
@@ -41,6 +43,8 @@ class Renderer:
         self._draw_sidebar(world)
         if world.game_over:
             self._draw_game_over(world)
+        if self.output is not None:
+            pygame.transform.smoothscale(self.screen, self.output.get_size(), self.output)
         pygame.display.flip()
 
     def _draw_food(self, foods: list[Food]):

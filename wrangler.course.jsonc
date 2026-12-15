@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "swarm-arena-course-link",
+  "main": "online/worker/course-link.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "mc.gaojihe.cn/", "zone_name": "gaojihe.cn" }
+  ]
+}

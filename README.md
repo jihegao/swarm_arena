@@ -1,5 +1,24 @@
 # Swarm Arena / 竞争生存仿真
 
+[进入生物竞技场](https://arena.mc.gaojihe.cn/) · [学生、教师和 Agent 参赛指南](docs/classroom.md) · [课程首页](https://mc.gaojihe.cn/)
+
+老师开房后，把房间码或邀请链接发给全班。学生在自己的电脑上优化物种，
+用房间里的「复制 Agent 指令」报名，也可以直接上传一个 Python 文件。
+学生无需向 GitHub 推送代码。
+
+```bash
+git clone -b codex/classroom-arena https://github.com/jihegao/swarm_arena.git
+cd swarm_arena
+python3.12 -m venv .venv
+.venv/bin/python -m pip install pygame
+.venv/bin/python main.py --windowed --seed 42
+.venv/bin/python run_headless.py --seed 42 --json
+```
+
+本地比赛会导入 `creatures/` 下的 Python 文件，只放自己信任的代码。
+Windows 命令、创建物种、练习对比与提交示例见[课堂指南](docs/classroom.md)。
+部署自己的服务见[维护说明](docs/hosting.md)。
+
 Developer documentation for a small competitive survival simulator. The project
 is useful as a codebase for agent behavior experiments, classroom tooling,
 genetic parameter search, and Q-learning policy exploration.
@@ -11,6 +30,8 @@ genetic parameter search, and Q-learning policy exploration.
 | Path | Purpose | 说明 |
 | --- | --- | --- |
 | `main.py` | Starts the visible Pygame simulation. | 启动可视化仿真。 |
+| `arena.py` | Student CLI for creating, checking and submitting one creature. | 学生和 Agent 的报名工具。 |
+| `online/` | Room management, web player and isolated Python referee. | 课堂房间、观战页面和 Python 裁判。 |
 | `world.py` | Owns world state, ticks, spawning, eating, reproduction, and scoring. | 管理世界状态、tick、生成、进食、繁殖和计分。 |
 | `creature.py` | Defines `Creature`, `Perception`, and `Action`. | 定义生物基类、感知输入和行为输出。 |
 | `creatures/` | Built-in and custom creature implementations. | 内置和自定义生物实现。 |
@@ -18,7 +39,7 @@ genetic parameter search, and Q-learning policy exploration.
 | `train.py` | Command-line entry point for GA and RL training. | GA 和 RL 训练入口。 |
 | `training/` | Evaluation, policy, RL, and visual status helpers. | 训练评估、策略、强化学习和可视化状态辅助模块。 |
 | `renderer.py` | Pygame rendering for the arena and side panel. | 竞技场和侧栏的 Pygame 渲染。 |
-| `agent.md` | Protocol for AI-assisted classroom coaching. | AI 辅助课堂教练协议。 |
+| `AGENTS.md` | Protocol for AI-assisted classroom coaching. | AI 辅助课堂教练协议。 |
 | `courseware.html` | Developer-facing bilingual courseware/deck. | 面向开发者的双语工程课件。 |
 | `tests/` | Regression tests for safety, GA status, and RL visualization. | 安全性、GA 状态和 RL 可视化回归测试。 |
 
@@ -242,7 +263,7 @@ permission and interpreter mismatch issues seen in this repository.
 运行回归测试时指定本地字节码缓存路径，可避免本仓库曾遇到的缓存路径和解释器差异问题。
 
 ```bash
-PYTHONPYCACHEPREFIX=/Users/gaojihe/apps/swarm_arena/.pycache_check \
+PYTHONPYCACHEPREFIX=.pycache_check \
   .venv/bin/python -m pytest -q
 ```
 
@@ -284,16 +305,16 @@ description focused on scope, validation, and generated artifacts.
 
 ## AI-assisted Development Boundary / AI 辅助开发边界
 
-`agent.md` is intentionally separate from this README. It defines how an AI
+`AGENTS.md` is intentionally separate from this README. It defines how an AI
 assistant should coach a classroom practice cycle without replacing the learner's
 observation, route choice, naming, or attribution.
 
-`agent.md` 与 README 刻意分离。它定义 AI 助手如何引导课堂实践循环，同时不替代学习者的观察、路线选择、命名和署名。
+`AGENTS.md` 与 README 刻意分离。它定义 AI 助手如何引导课堂实践循环，同时不替代学习者的观察、路线选择、命名和署名。
 
 When changing the classroom flow, keep `README.md`, `courseware.html`, and
-`agent.md` aligned. The durable loop is:
+`AGENTS.md` aligned. The durable loop is:
 
-修改课堂流程时，保持 `README.md`、`courseware.html` 和 `agent.md` 对齐。当前稳定流程是：
+修改课堂流程时，保持 `README.md`、`courseware.html` 和 `AGENTS.md` 对齐。当前稳定流程是：
 
 ```text
 observe -> choose one route -> validate one change -> publish with attribution

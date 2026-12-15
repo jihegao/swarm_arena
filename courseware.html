@@ -118,6 +118,19 @@ td { color: #c9d1d9; background: #0d1117; }
 </section>
 
 <section class="slide">
+  <h2>Classroom match / 参加课堂赛</h2>
+  <p class="lead">进入 <a href="https://arena.mc.gaojihe.cn/">生物竞技场</a>，输入老师的房间码。可以复制指令给编程 Agent，或上传一个 Python 文件。</p>
+  <pre>git clone -b codex/classroom-arena https://github.com/jihegao/swarm_arena.git
+cd swarm_arena
+python3.12 -m venv .venv
+.venv/bin/python -m pip install pygame
+.venv/bin/python main.py --windowed --seed 42
+.venv/bin/python run_headless.py --seed 42 --json</pre>
+  <p>Choose a route. Test one change with the same seed. Only submit your own file.</p>
+  <p>学生自己选择改进路线。记录一次对比结果，再提交本人作品。见 <a href="https://github.com/jihegao/swarm_arena/blob/codex/classroom-arena/docs/classroom.md">课堂指南与 Windows 命令</a>。</p>
+</section>
+
+<section class="slide">
   <h2>1. Repository map / 仓库地图</h2>
   <table>
     <tr><th>Path</th><th>Developer role</th><th>中文说明</th></tr>
@@ -127,7 +140,7 @@ td { color: #c9d1d9; background: #0d1117; }
     <tr><td><code>creatures/</code></td><td>Built-in and custom creature classes.</td><td>内置和自定义生物。</td></tr>
     <tr><td><code>train.py</code></td><td>GA and RL training CLI.</td><td>GA/RL 训练命令。</td></tr>
     <tr><td><code>training/</code></td><td>Evaluation, policy, RL, visual status helpers.</td><td>训练评估、策略和状态显示。</td></tr>
-    <tr><td><code>agent.md</code></td><td>AI classroom coach protocol.</td><td>AI 课堂教练协议。</td></tr>
+    <tr><td><code>AGENTS.md</code></td><td>AI classroom coach protocol.</td><td>AI 课堂教练协议。</td></tr>
   </table>
   <div class="note"><p>Keep README, courseware, and agent protocol aligned when the classroom workflow changes. 修改课堂流程时，README、课件和 agent 协议要同步。</p></div>
 </section>
@@ -260,7 +273,7 @@ PYTHONPYCACHEPREFIX=/Users/gaojihe/apps/swarm_arena/.pycache_check \
     <div class="step"><strong>Validate</strong><span>Test one focused change. 验证一个聚焦改动。</span></div>
     <div class="step"><strong>Publish</strong><span>Name, author, route, evidence. 命名、署名、路线和证据。</span></div>
   </div>
-  <p>This deck is developer-facing; <code>agent.md</code> remains the runtime protocol for AI classroom coaching. 本课件面向开发者；<code>agent.md</code> 仍是 AI 课堂教练运行协议。</p>
+  <p>This deck is developer-facing; <code>AGENTS.md</code> remains the runtime protocol for AI classroom coaching. 本课件面向开发者；<code>AGENTS.md</code> 仍是 AI 课堂教练运行协议。</p>
 </section>
 
 <section class="slide">
@@ -288,17 +301,17 @@ git push origin HEAD</code></pre>
 <section class="slide">
   <h2>10. Release handoff / 交付说明</h2>
   <div class="grid">
-    <div class="panel"><h3>What changed</h3><p>README and courseware now speak to maintainers and contributors, not end users.</p></div>
-    <div class="panel"><h3>改动重点</h3><p>README 和课件转为面向维护者/贡献者，而不是面向学生终端用户。</p></div>
-    <div class="panel"><h3>What remains separate</h3><p><code>agent.md</code> keeps the classroom coach behavior contract.</p></div>
-    <div class="panel"><h3>保持分离</h3><p><code>agent.md</code> 继续保存课堂教练行为契约。</p></div>
+    <div class="panel"><h3>Classroom</h3><p>Students practice locally and submit one Python file to a teacher's room.</p></div>
+    <div class="panel"><h3>课堂赛</h3><p>学生在本地验证策略，把一个 Python 文件提交到老师的房间。</p></div>
+    <div class="panel"><h3>What remains separate</h3><p><code>AGENTS.md</code> keeps the classroom coach behavior contract.</p></div>
+    <div class="panel"><h3>保持分离</h3><p><code>AGENTS.md</code> 继续保存课堂教练行为契约。</p></div>
   </div>
 </section>
 
 </main>
 <nav class="nav">
   <button type="button" onclick="go(-1)" aria-label="Previous slide">&lt;</button>
-  <span class="page" id="page">1 / 11</span>
+  <span class="page" id="page">1 / 12</span>
   <button type="button" onclick="go(1)" aria-label="Next slide">&gt;</button>
 </nav>
 <script>

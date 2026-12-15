@@ -1,0 +1,11 @@
+**
+!config.py
+!creature.py
+!evolvable.py
+!food.py
+!combat.py
+!world.py
+!online/
+!online/runner/
+!online/runner/*.py
+online/runner/__pycache__/
