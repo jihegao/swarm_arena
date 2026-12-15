@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import http.client
 import json
 import keyword
 import os
@@ -59,18 +60,30 @@ def request(url, body=None, token=None):
         headers.update({"Content-Type": "application/json", "Authorization": "Bearer " + token})
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers)
-    try:
-        handlers = [NoRedirect]
-        if urllib.parse.urlsplit(url).hostname in ("localhost", "127.0.0.1", "::1"):
-            handlers.append(urllib.request.ProxyHandler({}))
-        with urllib.request.build_opener(*handlers).open(req, timeout=70) as response:
-            return json.load(response)
-    except urllib.error.HTTPError as error:
+    handlers = [NoRedirect]
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.hostname in ("localhost", "127.0.0.1", "::1"):
+        handlers.append(urllib.request.ProxyHandler({}))
+    opener = urllib.request.build_opener(*handlers)
+    # Reading a room and submitting the same content under the same key are
+    # idempotent. Do not automatically replay teacher actions.
+    attempts = 3 if data is None or parsed.path.endswith("/entries") else 1
+    for attempt in range(attempts):
         try:
-            reason = json.load(error)["error"]
-        except (ValueError, KeyError, TypeError):
-            reason = "服务器暂不可用"
-        raise ValueError(f"HTTP {error.code} · {reason}") from None
+            with opener.open(req, timeout=70) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            with error:
+                if error.code not in (502, 503, 504) or attempt + 1 == attempts:
+                    try:
+                        reason = json.load(error)["error"]
+                    except (ValueError, KeyError, TypeError, OSError, http.client.HTTPException):
+                        reason = "服务器暂不可用"
+                    raise ValueError(f"HTTP {error.code} · {reason}") from None
+        except (OSError, http.client.HTTPException, json.JSONDecodeError, UnicodeDecodeError):
+            if attempt + 1 == attempts:
+                raise ValueError("网络中断或响应不完整，请查看房间状态后重试") from None
+        time.sleep(0.6 * 2**attempt)
 
 
 def init(args):
@@ -118,8 +131,10 @@ def run(args):
     if args.command == "submit":
         source = source_file(args.file)
         meta = {k: getattr(args, k) for k in ("author", "route", "behavior", "notes") if getattr(args, k)}
-        data = request(url + "/entries", {"source": source, **meta}, credential(server, code))
-        entry = next(e for e in data["entries"] if e["id"] == data["entryId"])
+        data = request(url + "/entries?receipt=1", {"source": source, **meta}, credential(server, code))
+        entry = data.get("entry")
+        if entry is None:  # Also support rooms running the original roster response.
+            entry = next(e for e in data["entries"] if e["id"] == data["entryId"])
         if entry["digest"] != hashlib.sha256(source.encode()).hexdigest():
             raise ValueError("服务器回执与源文件摘要不一致，请核对版本")
         return {"ok": True, "room": code, "watch": link, "entry": entry}

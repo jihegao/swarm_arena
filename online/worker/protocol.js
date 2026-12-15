@@ -24,7 +24,7 @@ export async function hash(value) {
 }
 
 export function label(raw, field, limit) {
-  const text = typeof raw === "string" ? raw.trim().normalize("NFKC") : "";
+  const text = typeof raw === "string" ? raw.trim().normalize("NFC") : "";
   requireValue(text && text.length <= limit && !/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(text),
                "请填写" + field + "，最多 " + limit + " 个字符");
   return text;
@@ -53,11 +53,12 @@ export function parseEntry(data) {
 
 export function validateSlot(entries, owner, author, name) {
   const other = entries.filter(e => e.owner !== owner);
+  const folded = value => value.normalize("NFKC").toLowerCase();
   requireValue(other.length < maxPlayers, "房间已满", 409);
-  requireValue(!other.some(e => e.author.toLowerCase() === author.toLowerCase()),
+  requireValue(!other.some(e => folded(e.author) === folded(author)),
                "该署名已参赛。请用原设备和提交方式更新，或请老师移除旧版本", 409);
   if (name) {
-    requireValue(!other.some(e => e.name.toLowerCase() === name.toLowerCase()),
+    requireValue(!other.some(e => folded(e.name) === folded(name)),
                  "生物重名，请修改构造函数中的物种名", 409);
   }
 }

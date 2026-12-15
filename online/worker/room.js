@@ -7,6 +7,12 @@ function summary(room) {
   return { ...publicState, serverNow: Date.now(), entries: entries.map(({ owner, ...entry }) => entry) };
 }
 
+function receipt(room, submission, receiptOnly) {
+  const { owner, ...entry } = submission;
+  if (receiptOnly) return { entryId: entry.id, entry };
+  return { ...summary(room), entryId: entry.id };
+}
+
 const expiresIn = 24 * 60 * 60 * 1000;
 const matchTimeout = 5 * 60 * 1000;
 
@@ -57,12 +63,16 @@ export class Room extends DurableObject {
     return container.getTcpPort(8080).fetch("http://container" + path, options);
   }
 
-  async submit(room, owner, data, digest) {
+  async submit(room, owner, data, digest, receiptOnly = false) {
     check(room.phase === "waiting", "已锁定参赛名单，请等待下一轮", 409);
     const { source, ...info } = parseEntry(data);
     validateSlot(room.entries, owner, info.author);
     const old = room.entries.find(e => e.owner === owner);
     check(!this.pending.has(owner), "正在检查上一次提交", 409);
+    // A retry after a lost response must not increment the student's version.
+    if (old?.digest === digest && Object.entries(info).every(([k, v]) => old[k] === v)) {
+      return receipt(room, old, receiptOnly);
+    }
     check(this.pending.size < 48, "正在校验全班代码，请稍后重试", 429);
     const now = Date.now();
     room.attempts = room.attempts.filter(t => t + 60_000 > now);
@@ -90,7 +100,7 @@ export class Room extends DurableObject {
       else fresh.entries.push(entry);
       this.sql.exec("INSERT OR REPLACE INTO sources VALUES(?, ?)", entry.id, source);
       this.save(fresh);
-      return { ...summary(fresh), entryId: entry.id };
+      return receipt(fresh, entry, receiptOnly);
     } finally {
       this.pending.delete(owner);
     }
@@ -132,7 +142,7 @@ export class Room extends DurableObject {
       }
       return view;
     }
-    if (op === "submit") return this.submit(room, input.owner, input.data, input.digest);
+    if (op === "submit") return this.submit(room, input.owner, input.data, input.digest, input.receiptOnly);
     check(input.host === room.host, "需要房主权限", 403);
     if (op === "close") {
       check(room.phase !== "running", "对局还在进行", 409);

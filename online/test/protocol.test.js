@@ -15,6 +15,7 @@ test("metadata from Python headers and explicit overrides", async () => {
   assert.equal(entry.author, "Swarm Arena");
   assert.equal(entry.route, "rule-based");
   assert.match(entry.behavior, /食物/);
+  assert.match(entry.behavior, /，/);
   assert.match(entry.notes, /有效/);
   assert.equal(parseEntry({ source, author: "小绿" }).author, "小绿");
   assert.equal((await hash(source)).length, 64);
@@ -24,6 +25,7 @@ test("requires a student's own validation and bounded readable labels", () => {
   assert.throws(() => parseEntry({ source, notes: "待填写本地测试结果" }), /占位/);
   assert.throws(() => parseEntry({ source: "print('test')" }), /署名/);
   assert.throws(() => parseEntry({ source: "#".repeat(49153) }), /48/);
+  assert.throws(() => parseEntry({ source: source + "\udc00" }), /UTF-8/);
   assert.throws(() => parseEntry({ source, route: "whatever" }), /路线/);
   assert.throws(() => label("user\u202egab", "署名", 30), /署名/);
 });
@@ -32,6 +34,7 @@ test("no one can replace a different nickname or species", () => {
   const entries = [{ author: "Lan", name: "Sprout", owner: "key" }];
   validateSlot(entries, "key", "Lan", "Sprout");
   assert.throws(() => validateSlot(entries, "any", "LAN", "Bird"), /署名/);
+  assert.throws(() => validateSlot(entries, "any", "ＬＡＮ", "Bird"), /署名/);
   assert.throws(() => validateSlot(entries, "any", "Kai", "sprout"), /生物重名/);
   assert.throws(() => validateSlot(Array(48).fill(entries[0]), "any", "Y"), /已满/);
 });

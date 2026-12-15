@@ -197,8 +197,15 @@ async function sync() {
     if (iteration !== generation) return;
     if (e.status === 404) {
       if (localStorage.getItem("arena.recent") === code) localStorage.removeItem("arena.recent");
+      for (const key of ["host","id","entry"]) localStorage.removeItem(storageKey(key));
       code = null;
       state = null;
+      rendered = null;
+      selected = null;
+      form.reset();
+      $("join").reset();
+      $("seed").value = "";
+      document.title = "生物竞技场 · Swarm Arena";
       document.querySelectorAll("dialog[open]").forEach(close);
       history.replaceState({}, "", "/");
       exitRace();
@@ -340,7 +347,7 @@ $("reopen").onclick = async () => {
 };
 
 function instructions(windows) {
-  const py = windows ? ".venv\\Scripts\\python.exe" : ".venv/bin/python";
+  const py = windows ? ".\\.venv\\Scripts\\python.exe" : ".venv/bin/python";
   $("win").setAttribute("aria-pressed", String(windows));
   $("mac").setAttribute("aria-pressed", String(!windows));
   $("setup").textContent = [
@@ -348,7 +355,7 @@ function instructions(windows) {
     (windows ? "py -3.12" : "python3.12") + " -m venv .venv",
     py + " -m pip install pygame", py + " main.py --windowed",
   ].join("\n");
-  $("practice").textContent = py + " run_headless.py --seed 42";
+  $("practice").textContent = py + " run_headless.py --seed 42 --json";
   $("submit-cmd").textContent = py + " arena.py submit " + (code || "房间码") + " creatures/你的文件.py";
 }
 $("mac").onclick = () => instructions(false);

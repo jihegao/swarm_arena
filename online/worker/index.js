@@ -58,7 +58,10 @@ async function api(request, env) {
   const data = await readJSON(request);
   if (op === "entries") {
     check(typeof data.source === "string", "请选择 Python 文件");
-    return invoke(roomCode, "submit", { data, owner: await hash(auth), digest: await hash(data.source) });
+    return invoke(roomCode, "submit", {
+      data, owner: await hash(auth), digest: await hash(data.source),
+      receiptOnly: url.searchParams.get("receipt") === "1",
+    });
   }
   if (op === "example") {
     check(["Grazer", "Hunter"].includes(data.name), "未知示例");

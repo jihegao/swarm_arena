@@ -52,10 +52,12 @@ def run(players):
     def action(op, **data):
         return request(url + "/" + op, data, host)
 
-    def submit(i):
-        text = source.replace("Sprout", f"Swimmer{i}")
-        data = request(url + "/entries", {"author": f"同学{i}", "source": text}, keys[i])
-        entry = next(e for e in data["entries"] if e["id"] == data["entryId"])
+    def submit(i, revision=1):
+        text = source.replace("Sprout", f"Swimmer{i}") + f"\n# Revision {revision}\n"
+        data = request(url + "/entries?receipt=1", {"author": f"同学{i}", "source": text}, keys[i])
+        entry = data["entry"]
+        assert "entries" not in data and entry["id"] == data["entryId"]
+        assert "owner" not in entry and "source" not in entry
         assert entry["digest"] == hashlib.sha256(text.encode()).hexdigest()
         return entry
 
@@ -66,13 +68,15 @@ def run(players):
         expect_error(409, url + "/start", {}, host)
         expect_error(400, url + "/entries", {"source": "x=0"}, key)
         expect_error(422, url + "/entries", {"source": source + "\nsyntax error"}, key)
+        log("teacher checks and probe passed")
         with ThreadPoolExecutor(max_workers=min(16, players)) as pool:
             entries = list(pool.map(submit, range(players)))
         view = request(url)
         assert len(view["entries"]) == players
         assert all("owner" not in e and "source" not in e for e in view["entries"])
         assert not {"host", "hostToken", "attempts"} & view.keys()
-        assert submit(0)["version"] == 2
+        assert submit(0)["version"] == 1
+        assert submit(0, 2)["version"] == 2
         expect_error(409, url + "/entries", {"source": source, "author": "同学0"}, key)
         expect_error(409, url + "/entries", {"source": source.replace("Sprout", "Swimmer0")}, key)
         log(players, "submissions accepted and receipts verified")
@@ -102,7 +106,7 @@ def run(players):
         view = action("reopen")
         assert view["phase"] == "waiting" and view["result"] is None
         assert request(url + "?after=-1&round=1")["frames"] == []
-        assert submit(0)["version"] == 3
+        assert submit(0, 3)["version"] == 3
         assert len(action("remove", id=entries[0]["id"])["entries"]) == players - 1
         log("verified replay, reopen, update, removal")
     finally:

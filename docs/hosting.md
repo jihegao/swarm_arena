@@ -56,7 +56,7 @@ docker rm arena-referee
 | `POST /api/rooms` | 教师 | `{"title":"课堂赛"}`，返回 `code` 和 `hostToken` |
 | `POST /api/rooms/CODE/claim` | 教师 | `{}`，恢复房主权限 |
 | `GET /api/rooms/CODE` | 持房间码者 | 可加 `?after=-1&round=1`，每次最多 50 帧，之后使用收到的最后一个 tick |
-| `POST /api/rooms/CODE/entries` | 持个人凭据者 | `source` 必填，`author`、`route`、`behavior`、`notes` 默认读文件头。按 `entryId` 查版本和 `digest` |
+| `POST /api/rooms/CODE/entries` | 持个人凭据者 | `source` 必填，`author`、`route`、`behavior`、`notes` 默认读文件头。加 `?receipt=1` 只返回本人的 `entryId` 和 `entry`，含版本和 `digest` |
 | `POST /api/rooms/CODE/example` | 房主 | `{"name":"Hunter"}` 或 `{"name":"Grazer"}` |
 | `POST /api/rooms/CODE/remove` | 房主 | `{"id":"条目 ID"}` |
 | `POST /api/rooms/CODE/start` | 房主 | `{}` 或 `{"seed":42}` |

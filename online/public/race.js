@@ -209,7 +209,7 @@ export function race(data, host) {
     }
   }
   if (data.playAt && data.serverNow) playAt = performance.now() + data.playAt - data.serverNow;
-  $("live").hidden = !data.code || following;
+  $("live").hidden = !data.code || following || data.phase === "failed";
   $("curtain").textContent = data.error || (frames.length ? "" : "正在初始化比赛…");
   scrub.max = latest();
   scrub.disabled = player.disabled = frames.length < 2;
